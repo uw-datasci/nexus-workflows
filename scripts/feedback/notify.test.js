@@ -116,6 +116,12 @@ test("staging: a feedback PR merged into dev", async () => {
   assert.match((await plan(github, event("main"))).reason, /not the staging branch/);
   assert.match((await plan(github, event("dev", false))).reason, /wasn't merged/);
   assert.match((await plan(github, event("dev", true, "feature/x"))).reason, /isn't a feedback branch/);
+
+  // No staging (both branches are main): the merge waits for the production deployment.
+  const mainOnly = parseConfig({ app: "dsc-hunt", lead: "lead", branches: { production: "main", staging: "main" } });
+  const result2 = await plan(github, event("main"), { config: mainOnly });
+  assert.equal(result2.mode, "skip");
+  assert.match(result2.reason, /production branch/);
 });
 
 test("needs info: triage's question with an Answer button", async () => {
