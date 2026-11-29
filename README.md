@@ -45,6 +45,8 @@ project:                  # optional: keep the issue's status on an org project 
     dev: Todo
 ```
 
+An app without a staging deployment sets `staging` to its production branch (`staging: main`). Fixes then only go to production, and a merged feedback PR waits for the production deployment's "live" message instead of posting "on staging".
+
 `never_touch` patterns work like `.gitignore`. A pattern without `/` matches that file name at any depth (`package.json` also blocks `apps/web/package.json`). A pattern with `/` is anchored at the repo root. `**` crosses directories and `*` doesn't.
 
 ### Feedback Triage

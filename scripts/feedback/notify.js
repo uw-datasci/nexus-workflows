@@ -101,6 +101,10 @@ async function planEvent({ github, context, owner, repo, config, stagingUrl, pro
     if (payload.action !== "closed" || !pr.merged) return skip("the PR wasn't merged");
     if (!pr.head?.ref?.startsWith(BRANCH_PREFIX)) return skip(`\`${pr.head?.ref}\` isn't a feedback branch`);
     const staging = config.branches.staging;
+    // An app without staging sets both branches to the same one: its merges are production.
+    if (staging === config.branches.production) {
+      return skip(`\`${staging}\` is the production branch, so the production deployment posts "live"`);
+    }
     // Production merges wait for the production deployment (see deployment_status above).
     if (pr.base?.ref !== staging) return skip(`merged into \`${pr.base?.ref}\`, not the staging branch \`${staging}\``);
     return {
